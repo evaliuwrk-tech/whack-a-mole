@@ -70,7 +70,15 @@ body{margin:0;font-family:var(--body);color:var(--snow);background:var(--night);
 /* fx */
 .fx{position:absolute;pointer-events:none;z-index:30}
 .pop{font-family:var(--fest);font-weight:700;font-size:38px;color:var(--gold);text-shadow:0 3px 0 var(--ink);animation:rise .9s ease-out forwards;white-space:nowrap}
-.pop.bad{color:#9fd7ff}
+.pop.bad{color:#ff5d5d;text-shadow:0 3px 0 var(--ink),0 0 10px rgba(255,255,255,.55)}
+.pop.bad.small{color:#9fd7ff;text-shadow:0 3px 0 var(--ink)}
+.chip.time{position:relative}
+.chip.time.hit{animation:chipHit .6s ease-out}
+@keyframes chipHit{0%,100%{transform:none}15%{transform:translateX(-6px);background:#ffd2d2}35%{transform:translateX(6px);background:#ffd2d2}55%{transform:translateX(-4px)}75%{transform:translateX(3px)}}
+.chip .minus{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;background:#ff5d5d;color:#fff;border:2px solid var(--ink);border-radius:10px;padding:0 7px;font-size:14px;font-weight:800;white-space:nowrap;pointer-events:none;animation:minusDrop 1s ease-out forwards}
+@keyframes minusDrop{0%{opacity:0;transform:translate(-50%,-6px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,10px)}}
+.hurt-flash{position:absolute;inset:0;z-index:29;pointer-events:none;box-shadow:inset 0 0 0 6px rgba(255,70,70,.85),inset 0 0 70px 24px rgba(255,60,60,.4);animation:hurtFlash .55s ease-out forwards}
+@keyframes hurtFlash{to{opacity:0}}
 .pop.small{font-family:var(--body);font-size:20px;font-weight:800}
 @keyframes rise{0%{transform:translate(-50%,0) scale(.5);opacity:0}20%{transform:translate(-50%,-14px) scale(1.15);opacity:1}100%{transform:translate(-50%,-80px) scale(1);opacity:0}}
 .tag{transform:translate(-50%,0);background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:4px 10px;font-weight:800;font-size:15px;white-space:nowrap;text-align:center;line-height:1.25;animation:tagIn 1.6s ease-out forwards}
@@ -153,7 +161,7 @@ body{margin:0;font-family:var(--body);color:var(--snow);background:var(--night);
 .dbar .btnrow{margin:0}
 .dbar .big{font-size:17px;padding:8px 16px 10px}
 .treewrap{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;padding:0 16px}
-.treebox{position:relative;height:100%;max-height:100%;aspect-ratio:935/1200;max-width:100%}
+.treebox{position:relative;isolation:isolate;height:100%;max-height:100%;aspect-ratio:935/1200;max-width:100%}
 .treebox > img.tree{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4))}
 .orn{position:absolute;width:var(--w);margin-left:calc(var(--w) / -2);transform:translateY(-50%);cursor:grab;touch-action:none;z-index:2}
 .orn img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
@@ -161,6 +169,10 @@ body{margin:0;font-family:var(--body);color:var(--snow);background:var(--night);
 @keyframes ornIn{from{transform:scale(.3)}}
 .twinkle{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:radial-gradient(#fff,var(--c) 45%,transparent 70%);animation:tw 1.6s ease-in-out infinite;pointer-events:none;z-index:1}
 @keyframes tw{50%{opacity:.15;transform:scale(.5)}}
+.lights{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.lights polyline{fill:none;stroke:#1d2a17;stroke-opacity:.55;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.bulb{position:absolute;width:clamp(8px,2.4%,14px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0 18%,var(--c) 48%);box-shadow:0 0 5px 2px var(--c),0 0 16px 5px var(--c);animation:bulbGlow var(--t,1.8s) ease-in-out infinite;pointer-events:none;z-index:1}
+@keyframes bulbGlow{50%{opacity:.45}}
 .tray{display:flex;gap:10px;overflow-x:auto;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(20,10,4,0),rgba(20,10,4,.8) 30%)}
 .tray:empty::after{content:"東西都掛上去囉！按「完成」看看你的聖誕樹";color:var(--cream);font-weight:800;padding:14px 4px}
 .chipi{position:relative;flex:none;width:72px;height:72px;border-radius:18px;border:3px solid var(--ink);background:var(--cream);box-shadow:0 4px 0 var(--ink);cursor:grab;touch-action:none;padding:6px;box-sizing:border-box}
@@ -170,7 +182,7 @@ body{margin:0;font-family:var(--body);color:var(--snow);background:var(--night);
 .ghost-drag img{width:100%;height:100%;object-fit:contain}
 /* IP characters walk out and wish everyone a merry Christmas */
 .cast{position:absolute;inset:0;z-index:20;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,0) 40%,rgba(10,5,0,.45))}
-.walker{position:absolute;bottom:2%;left:0;width:clamp(56px,min(19vh,21vw),180px);transition:transform 1.6s cubic-bezier(.3,.7,.4,1);will-change:transform}
+.walker{position:absolute;bottom:2%;left:0;width:clamp(56px,min(19vh,19vw),180px);transition:transform 1.6s cubic-bezier(.3,.7,.4,1);will-change:transform}
 .walker img{display:block;width:100%;height:auto;transform-origin:50% 100%;animation:hopwalk .36s ease-in-out infinite;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
 .walker.arrived img{animation:sway 1.2s ease-in-out infinite}
 @keyframes hopwalk{50%{transform:translateY(-12%) rotate(4deg)}}
@@ -180,7 +192,7 @@ body{margin:0;font-family:var(--body);color:var(--snow);background:var(--night);
 .castbubble b{display:block;font-size:clamp(32px,7vw,56px);color:var(--berry);letter-spacing:.08em;-webkit-text-stroke:1px var(--ink);paint-order:stroke}
 .castbubble .py{display:block;font-size:16px;font-weight:800;color:var(--pine)}
 .castbubble::after{content:"";position:absolute;left:50%;bottom:-18px;margin-left:-14px;border:14px solid transparent;border-bottom:0;border-top:18px solid var(--ink)}
-.castgo{position:absolute;left:50%;bottom:calc(4% + clamp(56px,min(19vh,21vw),180px) + 14px);transform:translateX(-50%);pointer-events:auto;white-space:nowrap;animation:cardIn .4s cubic-bezier(.3,1.5,.6,1)}
+.castgo{position:absolute;left:50%;bottom:calc(4% + clamp(56px,min(19vh,19vw),180px) + 14px);transform:translateX(-50%);pointer-events:auto;white-space:nowrap;animation:cardIn .4s cubic-bezier(.3,1.5,.6,1)}
 .confetti{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall var(--d) linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(720deg)}}
 .wordtip{position:absolute;z-index:5;transform:translate(-50%,-100%);background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:4px 10px;font-weight:800;text-align:center;line-height:1.25;white-space:nowrap;pointer-events:none;animation:tagIn 2s ease-out forwards}
@@ -226,6 +238,8 @@ body{margin:0;font-family:var(--body);color:var(--snow);background:var(--night);
   .prompt{top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:8px;padding:5px 8px 5px 12px}
   .hero{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
   .home-btn span{display:none}
+  body .festival-home-btn span:not(.festival-home-arrow){display:none}
+  .hud > .chip:first-child{margin-left:46px}
   .prompt .lbl{font-size:13px}
   .rtree{width:100%}
   .rhead{justify-content:center}
@@ -566,6 +580,16 @@ function fx(cls, x, y, html = '', vars = {}) {
 function sparks(x, y) {
   for (let i = 0; i < 10; i++) { const a = Math.PI * 2 * i / 10, r = 36 + Math.random() * 36; fx('spark', x, y, '', { '--dx': Math.cos(a) * r + 'px', '--dy': Math.sin(a) * r + 'px' }); }
 }
+// a wrong catch shows up away from the basket too (on a phone the player's thumb is right there)
+function hurt() {
+  const c = $('timeChip');
+  c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit');
+  const m = document.createElement('span'); m.className = 'minus'; m.textContent = '−2秒';
+  c.appendChild(m); setTimeout(() => m.remove(), 1000);
+  const f = document.createElement('div'); f.className = 'hurt-flash';
+  stage.appendChild(f); setTimeout(() => f.remove(), 600);
+  if (navigator.vibrate) navigator.vibrate(120);
+}
 function banner(text) { const b = document.createElement('div'); b.className = 'banner'; b.textContent = text; stage.appendChild(b); setTimeout(() => b.remove(), 1300); }
 
 /* ---------- game state ---------- */
@@ -701,6 +725,7 @@ function catchDrop(d, x) {
     const w = WORDS[d.kind][accent];
     fx('tag', x, y - 70, `這係「${w.hz}」<br><span class="py">${w.py}</span>`);
     fx('pop bad', x, y - 10, '−2秒');
+    hurt();
   }
   setHUD(timeLeft());
 }
@@ -791,7 +816,7 @@ function freeSpot(kind) {
 }
 function ornWidth(kind, y) { return kind === 'star' && y < 10 ? 18 : kind === 'gift' && y >= 88 ? 15 : 11; }
 function renderTree() {
-  treebox.querySelectorAll('.orn,.twinkle').forEach(n => n.remove());
+  treebox.querySelectorAll('.orn,.twinkle,.lights,.bulb').forEach(n => n.remove());
   placed.forEach((p, i) => {
     const o = document.createElement('div');
     o.className = 'orn'; o.dataset.i = i;
@@ -802,14 +827,27 @@ function renderTree() {
     o.addEventListener('pointerdown', e => startDrag(e, p.kind, i));
     treebox.appendChild(o);
   });
-  // fairy lights
-  const cols = ['#ffe36e', '#ff6b6b', '#7fd3ff', '#9cff8a'];
-  for (let i = 0; i < 22; i++) {
-    const y = 12 + (i / 22) * 74, x = 50 + Math.sin(i * 2.4) * treeHalf(y) * .8;
-    const t = document.createElement('i'); t.className = 'twinkle';
-    t.style.left = x + '%'; t.style.top = y + '%'; t.style.setProperty('--c', cols[i % 4]); t.style.animationDelay = (-i * .37) + 's';
-    treebox.appendChild(t);
-  }
+  // fairy lights: five strands swagged across the tree, each bulb glowing in turn so the light chases along
+  const cols = ['#ffe36e', '#ff6b6b', '#7fd3ff', '#9cff8a', '#ffa64d'];
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'lights'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
+  let b = 0;
+  [16, 31, 46, 61, 76].forEach((yb, r) => {
+    const tilt = r % 2 ? -6 : 6;   // alternate the slope so the strands look wrapped round the tree
+    const at = t => { const y = yb + tilt * (t - .5) + 4 * Math.sin(Math.PI * t); return [50 + (2 * t - 1) * treeHalf(y) * .9, y]; };
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    line.setAttribute('points', Array.from({ length: 25 }, (_, k) => at(k / 24).map(v => v.toFixed(2)).join(',')).join(' '));
+    svg.appendChild(line);
+    const n = Math.round(5 + treeHalf(yb) / 3.5);
+    for (let j = 0; j < n; j++, b++) {
+      const [x, y] = at((j + .5) / n);
+      const t = document.createElement('i'); t.className = 'bulb';
+      t.style.left = x + '%'; t.style.top = y + '%'; t.style.setProperty('--c', cols[b % cols.length]);
+      t.style.setProperty('--t', (b % 3 ? 1.8 : 2.6) + 's'); t.style.animationDelay = (-(j * .22 + r * .5)) + 's';
+      treebox.appendChild(t);
+    }
+  });
+  treebox.appendChild(svg);
 }
 function renderTray() {
   tray.innerHTML = '';
@@ -904,8 +942,11 @@ function celebrate() {
     return [w, c];
   });
   sfx.start();
-  requestAnimationFrame(() => requestAnimationFrame(() => walkers.forEach(([w, c]) => {
-    w.style.transform = `translateX(${W * c.at - w.offsetWidth / 2}px)`;
+  requestAnimationFrame(() => requestAnimationFrame(() => walkers.forEach(([w, c], i) => {
+    // on a narrow screen they would overlap at their usual spots, so line them up evenly; always keep them on screen
+    const ww = w.offsetWidth, n = walkers.length;
+    const x = n * ww > W * .92 ? 4 + i * (W - ww - 8) / (n - 1) : Math.min(W - ww - 4, Math.max(4, W * c.at - ww / 2));
+    w.style.transform = `translateX(${x}px)`;
   })));
   castT.forEach(clearTimeout);
   castT = [
