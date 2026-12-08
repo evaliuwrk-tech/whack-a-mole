@@ -169,8 +169,6 @@ body{margin:0;font-family:var(--body);color:var(--snow);background:var(--night);
 @keyframes ornIn{from{transform:scale(.3)}}
 .twinkle{position:absolute;width:8px;height:8px;margin:-4px;border-radius:50%;background:radial-gradient(#fff,var(--c) 45%,transparent 70%);animation:tw 1.6s ease-in-out infinite;pointer-events:none;z-index:1}
 @keyframes tw{50%{opacity:.15;transform:scale(.5)}}
-.lights{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
-.lights polyline{fill:none;stroke:#1d2a17;stroke-opacity:.55;stroke-width:1.2;vector-effect:non-scaling-stroke}
 .bulb{position:absolute;width:clamp(8px,2.4%,14px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0 18%,var(--c) 48%);box-shadow:0 0 5px 2px var(--c),0 0 16px 5px var(--c);animation:bulbGlow var(--t,1.8s) ease-in-out infinite;pointer-events:none;z-index:1}
 @keyframes bulbGlow{50%{opacity:.45}}
 .tray{display:flex;gap:10px;overflow-x:auto;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(20,10,4,0),rgba(20,10,4,.8) 30%)}
@@ -816,7 +814,7 @@ function freeSpot(kind) {
 }
 function ornWidth(kind, y) { return kind === 'star' && y < 10 ? 18 : kind === 'gift' && y >= 88 ? 15 : 11; }
 function renderTree() {
-  treebox.querySelectorAll('.orn,.twinkle,.lights,.bulb').forEach(n => n.remove());
+  treebox.querySelectorAll('.orn,.twinkle,.bulb').forEach(n => n.remove());
   placed.forEach((p, i) => {
     const o = document.createElement('div');
     o.className = 'orn'; o.dataset.i = i;
@@ -827,17 +825,12 @@ function renderTree() {
     o.addEventListener('pointerdown', e => startDrag(e, p.kind, i));
     treebox.appendChild(o);
   });
-  // fairy lights: five strands swagged across the tree, each bulb glowing in turn so the light chases along
+  // fairy lights: bulbs along five swags across the tree (no wire), each glowing in turn so the light chases along
   const cols = ['#ffe36e', '#ff6b6b', '#7fd3ff', '#9cff8a', '#ffa64d'];
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'lights'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
   let b = 0;
   [16, 31, 46, 61, 76].forEach((yb, r) => {
     const tilt = r % 2 ? -6 : 6;   // alternate the slope so the strands look wrapped round the tree
     const at = t => { const y = yb + tilt * (t - .5) + 4 * Math.sin(Math.PI * t); return [50 + (2 * t - 1) * treeHalf(y) * .9, y]; };
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-    line.setAttribute('points', Array.from({ length: 25 }, (_, k) => at(k / 24).map(v => v.toFixed(2)).join(',')).join(' '));
-    svg.appendChild(line);
     const n = Math.round(5 + treeHalf(yb) / 3.5);
     for (let j = 0; j < n; j++, b++) {
       const [x, y] = at((j + .5) / n);
@@ -847,7 +840,6 @@ function renderTree() {
       treebox.appendChild(t);
     }
   });
-  treebox.appendChild(svg);
 }
 function renderTray() {
   tray.innerHTML = '';
