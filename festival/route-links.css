@@ -1,0 +1,13 @@
+/* play route: shown again, and each stop jumps to its station on the track */
+.route{display:grid!important}
+.route li{padding:0;transition:transform .15s,box-shadow .15s}
+.route li>a{flex:1;display:flex;flex-direction:inherit;justify-content:inherit;align-items:inherit;gap:.6rem;padding:1rem;color:inherit;text-decoration:none;border-radius:inherit;position:relative}
+.route li:hover{transform:translateY(-4px);box-shadow:3px 7px 0 var(--ink)}
+.route li>a:focus-visible{outline:3px solid #ff604f;outline-offset:3px}
+.route li .go{font-style:normal;font-size:.78rem;font-weight:800;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;padding:.1rem .6rem;align-self:flex-start;white-space:nowrap}
+@media(max-width:560px){.route li .go{margin-left:auto;align-self:center}}
+/* land below the sticky header, and flash the station so it's easy to spot */
+.game-card,#route,#games{scroll-margin-top:96px}
+.game-card:target{animation:station-flash 1.6s ease-out}
+@keyframes station-flash{0%,40%{box-shadow:0 0 0 6px #ff604f,0 0 28px 10px rgba(255,96,79,.45)}}
+@media(prefers-reduced-motion:reduce){.game-card:target{animation:none;outline:4px solid #ff604f}}
