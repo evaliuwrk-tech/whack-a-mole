@@ -359,7 +359,7 @@ body{margin:0;font-family:var(--body);color:var(--snow);background:var(--night);
       <div class="rtree">
         <img id="rTreeImg" alt="我布置好的聖誕樹">
         <button class="big green" id="saveBtn" type="button">💾 儲存我的聖誕樹</button>
-        <small>存下來分享給朋友吧！</small>
+        <small>會閃的聖誕樹小動畫，存下來分享給朋友吧！（手機也可以長按圖片儲存）</small>
       </div>
       <div class="rinfo">
         <div class="rsleigh" role="img" aria-label="聖誕老人駕著麋鹿雪橇飛來丟禮物"><video id="endVid" src="img/sleigh-end.mp4" muted playsinline preload="auto" aria-hidden="true"></video><canvas id="endCv" width="800" height="490"></canvas><img id="endImg" src="img/sleigh-still.webp" alt="" hidden></div>
@@ -825,8 +825,17 @@ function renderTree() {
     o.addEventListener('pointerdown', e => startDrag(e, p.kind, i));
     treebox.appendChild(o);
   });
-  // fairy lights: bulbs along five swags across the tree (no wire), each glowing in turn so the light chases along
-  const cols = ['#ffe36e', '#ff6b6b', '#7fd3ff', '#9cff8a', '#ffa64d'];
+  lightSpots().forEach(l => {
+    const t = document.createElement('i'); t.className = 'bulb';
+    t.style.left = l.x + '%'; t.style.top = l.y + '%'; t.style.setProperty('--c', l.c);
+    t.style.setProperty('--t', l.t + 's'); t.style.animationDelay = (-l.d) + 's';
+    treebox.appendChild(t);
+  });
+}
+// fairy lights: bulbs along five swags across the tree (no wire), each glowing in turn so the light chases along.
+// x, y in % of the tree box; t = blink period (s); d = how far into the blink it starts (s)
+function lightSpots() {
+  const cols = ['#ffe36e', '#ff6b6b', '#7fd3ff', '#9cff8a', '#ffa64d'], out = [];
   let b = 0;
   [16, 31, 46, 61, 76].forEach((yb, r) => {
     const tilt = r % 2 ? -6 : 6;   // alternate the slope so the strands look wrapped round the tree
@@ -834,12 +843,10 @@ function renderTree() {
     const n = Math.round(5 + treeHalf(yb) / 3.5);
     for (let j = 0; j < n; j++, b++) {
       const [x, y] = at((j + .5) / n);
-      const t = document.createElement('i'); t.className = 'bulb';
-      t.style.left = x + '%'; t.style.top = y + '%'; t.style.setProperty('--c', cols[b % cols.length]);
-      t.style.setProperty('--t', (b % 3 ? 1.8 : 2.6) + 's'); t.style.animationDelay = (-(j * .22 + r * .5)) + 's';
-      treebox.appendChild(t);
+      out.push({ x, y, c: cols[b % cols.length], t: b % 3 ? 1.8 : 2.6, d: j * .22 + r * .5 });
     }
   });
+  return out;
 }
 function renderTray() {
   tray.innerHTML = '';
@@ -971,16 +978,23 @@ const imgCache = {};
 function loadImg(src) {
   return imgCache[src] || (imgCache[src] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }));
 }
-async function drawTree() {
-  const cw = 900, ch = 1200, cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-  const g = cv.getContext('2d');
+// the saved picture is laid out on a 900x1200 page and drawn at `k` times that size:
+// `under` = room and tree, the lights go on top of it, then `over` = ornaments, title and logos
+async function drawTree(k = 1) {
+  const cw = 900, ch = 1200, layer = () => {
+    const c = document.createElement('canvas'); c.width = Math.round(cw * k); c.height = Math.round(ch * k);
+    const x = c.getContext('2d'); x.scale(k, k); return [c, x];
+  };
+  const [under, g0] = layer(), [over, g] = layer();
   const [bg, tree, logo, hac] = await Promise.all(['img/room-bg.webp', 'img/tree.webp', 'img/logo-hakka.webp', 'img/logo-hac.webp'].map(loadImg));
   // background, cover-cropped
-  const s = Math.max(cw / bg.width, ch / bg.height); g.drawImage(bg, (cw - bg.width * s) / 2, (ch - bg.height * s) / 2, bg.width * s, bg.height * s);
-  g.fillStyle = 'rgba(10,6,2,.18)'; g.fillRect(0, 0, cw, ch);
+  const s = Math.max(cw / bg.width, ch / bg.height); g0.drawImage(bg, (cw - bg.width * s) / 2, (ch - bg.height * s) / 2, bg.width * s, bg.height * s);
+  g0.fillStyle = 'rgba(10,6,2,.18)'; g0.fillRect(0, 0, cw, ch);
   // tree box: same proportions as on screen
   const th = 900, tw = th * 935 / 1200, tx = (cw - tw) / 2, ty = 200;
-  g.drawImage(tree, tx, ty, tw, th);
+  g0.drawImage(tree, tx, ty, tw, th);
+  const r = Math.min(7, tw * .011) * k;   // bulb radius on the canvas
+  const lights = lightSpots().map(l => ({ ...l, px: (tx + tw * l.x / 100) * k, py: (ty + th * l.y / 100) * k, r }));
   const items = await Promise.all(placed.map(p => loadImg(itemSrc(p.kind))));
   [...placed.map((p, i) => [p, items[i]])].sort((a, b) => a[0].y - b[0].y).forEach(([p, im]) => {
     const w = tw * ornWidth(p.kind, p.y) / 100, h = w * im.height / im.width;
@@ -996,7 +1010,70 @@ async function drawTree() {
   g.fillStyle = 'rgba(255,246,230,.85)'; g.fillRect(0, ch - 86, cw, 86);
   const lh = 50, lw = logo.width * lh / logo.height, hh = 40, hw = hac.width * hh / hac.height;
   g.drawImage(logo, cw / 2 - lw - 20, ch - 68, lw, lh); g.drawImage(hac, cw / 2 + 20, ch - 63, hw, hh);
-  return cv;
+  return { under, over, lights, w: under.width, h: under.height };
+}
+// one picture of the tree with every bulb at its brightness `at` seconds into the blinking
+// (loop: if given, all bulbs blink with this period so the frames loop seamlessly)
+function composeTree(ctx, L, at, loop) {
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.drawImage(L.under, 0, 0);
+  L.lights.forEach(l => {
+    const T = loop || l.t, ph = ((at + l.d * (loop ? loop / l.t : 1)) / T) % 1;
+    const o = 1 - .55 * (1 - Math.cos(2 * Math.PI * ph)) / 2;   // same as the bulbGlow keyframes: full, dims to .45, back
+    const rgb = [1, 3, 5].map(i => parseInt(l.c.slice(i, i + 2), 16)).join(',');
+    ctx.globalAlpha = o;
+    ctx.globalCompositeOperation = 'lighter';
+    const glow = ctx.createRadialGradient(l.px, l.py, 0, l.px, l.py, l.r * 3.4);
+    glow.addColorStop(0, `rgba(${rgb},.85)`); glow.addColorStop(.35, `rgba(${rgb},.4)`); glow.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(l.px, l.py, l.r * 3.4, 0, 7); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    const core = ctx.createRadialGradient(l.px - l.r * .25, l.py - l.r * .3, 0, l.px, l.py, l.r);
+    core.addColorStop(0, '#fff'); core.addColorStop(.3, '#fff'); core.addColorStop(1, l.c);
+    ctx.fillStyle = core; ctx.beginPath(); ctx.arc(l.px, l.py, l.r, 0, 7); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  ctx.drawImage(L.over, 0, 0);
+}
+// a looping GIF of the tree with its lights blinking. The first frame is the whole picture;
+// later frames only carry the pixels round the bulbs that changed (the rest stays transparent), so the file stays small.
+async function makeTreeGif() {
+  const { GIFEncoder, quantize, applyPalette } = await import('./lib/gifenc.esm.js');
+  const L = await drawTree(.8), W = L.w, H = L.h, N = 16, LOOP = 2.4, delay = LOOP * 1000 / N;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  const boxes = L.lights.map(l => {
+    const R = Math.ceil(l.r * 3.4) + 1, x0 = Math.max(0, Math.floor(l.px - R)), y0 = Math.max(0, Math.floor(l.py - R));
+    return [x0, y0, Math.min(W, Math.ceil(l.px + R)) - x0, Math.min(H, Math.ceil(l.py + R)) - y0];
+  });
+  const area = boxes.reduce((n, b) => n + b[2] * b[3], 0);
+  const gif = GIFEncoder();
+  let pal, prev;
+  for (let f = 0; f < N; f++) {
+    composeTree(ctx, L, f * LOOP / N, LOOP);
+    if (!f) {
+      const data = ctx.getImageData(0, 0, W, H).data;
+      pal = quantize(data, 255);   // index 0 is kept free for "transparent"
+      prev = applyPalette(data, pal).map(v => v + 1);
+      gif.writeFrame(prev, W, H, { palette: [[0, 0, 0], ...pal], delay, repeat: 0 });
+    } else {
+      // gather the pixels round every bulb, match them to the palette in one go, then keep only the ones that changed
+      const buf = new Uint8ClampedArray(area * 4);
+      let o = 0;
+      boxes.forEach(([x, y, w, h]) => { buf.set(ctx.getImageData(x, y, w, h).data, o); o += w * h * 4; });
+      const ix = applyPalette(buf, pal), out = new Uint8Array(W * H);
+      let n = 0;
+      boxes.forEach(([x, y, w, h]) => {
+        for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++, n++) {
+          const p = (y + yy) * W + x + xx, v = ix[n] + 1;
+          if (v !== prev[p]) { prev[p] = v; out[p] = v; }
+        }
+      });
+      gif.writeFrame(out, W, H, { delay, transparent: true, transparentIndex: 0, dispose: 1 });
+    }
+    await new Promise(r => setTimeout(r));   // let the page breathe between frames
+  }
+  gif.finish();
+  return new Blob([gif.bytes()], { type: 'image/gif' });
 }
 async function showResult() {
   $('decorOv').hidden = true;
@@ -1007,14 +1084,25 @@ async function showResult() {
   renderVocab();
   $('endOv').hidden = false; $('againBtn').focus(); playEnd();
   speak('great'); setTimeout(() => speak('merry'), 1100);
+  const run = ++treeRun;
+  if (treeGif) { URL.revokeObjectURL(treeGif); treeGif = ''; }
   try {
-    const cv = await drawTree();
+    // a still picture with the lights on straight away, then the blinking GIF replaces it once it is ready
+    const L = await drawTree(), cv = document.createElement('canvas'); cv.width = L.w; cv.height = L.h;
+    composeTree(cv.getContext('2d'), L, 0);
+    if (run !== treeRun) return;
     $('rTreeImg').src = cv.toDataURL('image/png');
-    $('saveBtn').hidden = false;
+    $('saveBtn').hidden = false; $('saveBtn').disabled = true; $('saveBtn').textContent = '✨ 小動畫製作中…';
+    let blob = null;
+    try { blob = await makeTreeGif(); } catch (e) { blob = null; }
+    if (run !== treeRun) return;
+    if (blob) { treeGif = URL.createObjectURL(blob); $('rTreeImg').src = treeGif; }
+    $('saveBtn').disabled = false; $('saveBtn').textContent = blob ? '💾 儲存聖誕樹小動畫' : '💾 儲存我的聖誕樹';
   } catch (e) {   // e.g. opened from a local file: the canvas can't be exported
     $('rTreeImg').src = 'img/tree.webp'; $('saveBtn').hidden = true;
   }
 }
+let treeRun = 0, treeGif = '';
 const endVid = $('endVid'), endCv = $('endCv'), endCtx = endCv.getContext('2d', { willReadFrequently: true });
 const END_LOOP_FROM = 4.6;   // the sleigh has arrived by here; loop the hovering part
 let endOn = false, endOk = true;
@@ -1051,7 +1139,7 @@ function playEnd() {
 function stopEnd() { endOn = false; endVid.pause(); }
 
 $('saveBtn').addEventListener('click', () => {
-  const a = document.createElement('a'); a.href = $('rTreeImg').src; a.download = '我个聖誕樹.png';
+  const a = document.createElement('a'); a.href = $('rTreeImg').src; a.download = treeGif ? '我个聖誕樹.gif' : '我个聖誕樹.png';
   document.body.appendChild(a); a.click(); a.remove();
 });
 function renderVocab() {
