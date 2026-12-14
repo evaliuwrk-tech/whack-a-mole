@@ -1003,9 +1003,16 @@ async function drawTree(k = 1) {
   // title
   g.textAlign = 'center';
   g.font = '800 76px "Chiron GoRound TC", "Microsoft JhengHei", sans-serif';
-  g.lineWidth = 10; g.strokeStyle = '#1a1020'; g.strokeText('聖誕快樂！', cw / 2, 110); g.fillStyle = '#f2c14e'; g.fillText('聖誕快樂！', cw / 2, 110);
-  g.font = '800 34px "Chiron GoRound TC", "Microsoft JhengHei", sans-serif';
-  g.lineWidth = 7; g.strokeText('叮噹接禮趣・布置靚靚个聖誕樹', cw / 2, 165); g.fillStyle = '#fff6e6'; g.fillText('叮噹接禮趣・布置靚靚个聖誕樹', cw / 2, 165);
+  g.lineWidth = 10; g.strokeStyle = '#1a1020'; g.strokeText('聖誕快樂！', cw / 2, 96); g.fillStyle = '#f2c14e'; g.fillText('聖誕快樂！', cw / 2, 96);
+  // pronunciation in both accents under the title: label in gold, romanization in cream, centred as one line
+  g.font = '800 26px "Chiron GoRound TC", "Microsoft JhengHei", sans-serif';
+  const py = [['四縣 ', '#f2c14e'], ['siin dan kuai log', '#fff6e6'], ['　｜　', '#f2c14e'], ['海陸 ', '#f2c14e'], ['shinˇ danˇ kuaiˇ logˋ', '#fff6e6']];
+  let px = cw / 2 - py.reduce((w, [t]) => w + g.measureText(t).width, 0) / 2;
+  g.textAlign = 'left'; g.lineWidth = 6;
+  py.forEach(([t, c]) => { g.strokeText(t, px, 134); g.fillStyle = c; g.fillText(t, px, 134); px += g.measureText(t).width; });
+  g.textAlign = 'center';
+  g.font = '800 30px "Chiron GoRound TC", "Microsoft JhengHei", sans-serif';
+  g.lineWidth = 7; g.strokeText('叮噹接禮趣・布置靚靚个聖誕樹', cw / 2, 178); g.fillStyle = '#fff6e6'; g.fillText('叮噹接禮趣・布置靚靚个聖誕樹', cw / 2, 178);
   // logos on a soft strip
   g.fillStyle = 'rgba(255,246,230,.85)'; g.fillRect(0, ch - 86, cw, 86);
   const lh = 50, lw = logo.width * lh / logo.height, hh = 40, hw = hac.width * hh / hac.height;
